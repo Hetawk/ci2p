@@ -252,6 +252,24 @@ export function Footer() {
               </div>
             </div>
           </div>
+          <p className="mt-4 text-gray-400 text-sm text-center md:text-left">
+            Built by{" "}
+            <a
+              href="https://ekddigital.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-white transition-colors"
+            >
+              EKD Digital
+            </a>
+            {" · "}
+            <a
+              href="mailto:support@ekddigital.com"
+              className="hover:text-white transition-colors"
+            >
+              support@ekddigital.com
+            </a>
+          </p>
         </div>
       </div>
     </footer>
