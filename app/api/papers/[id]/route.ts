@@ -16,7 +16,6 @@ export async function GET(
         author: {
           select: {
             id: true,
-            email: true,
             profile: {
               select: {
                 fullName: true,

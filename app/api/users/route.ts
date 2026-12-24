@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
+import { getAuthCookie } from "@/lib/auth";
+import { publicProfileSelect } from "@/lib/public-user";
 
 /**
  * GET /api/users
  * Fetch list of user profiles with filters and pagination
- * Public endpoint - returns only active users with profiles
+ * Public endpoint - returns only active users with profiles.
+ * Emails, phone and member ids are returned to signed-in admins only.
  */
 export async function GET(req: NextRequest) {
   try {
+    const auth = await getAuthCookie();
+    const isAdmin = auth?.role === "SUPER_ADMIN" || auth?.role === "ADMIN";
+
     const { searchParams } = new URL(req.url);
 
     // Parse query parameters
@@ -40,37 +46,18 @@ export async function GET(req: NextRequest) {
         where: userWhere as never,
         select: {
           id: true,
-          email: true,
+          email: isAdmin,
           role: true,
           active: true,
-          emailVerified: true,
+          emailVerified: isAdmin,
           profile: {
             select: {
-              id: true,
-              fullName: true,
-              chineseName: true,
-              title: true,
-              avatar: true,
-              bio: true,
-              interests: true,
-              showInTeam: true,
-              teamOrder: true,
-              email: true,
-              phone: true,
-              office: true,
-              website: true,
-              github: true,
-              linkedin: true,
-              googleScholar: true,
-              researchGate: true,
-              orcidId: true,
-              memberId: true,
-              universityId: true,
-              orcidEnabled: true,
-              publicationCount: true,
-              projectCount: true,
-              citationCount: true,
-              hIndex: true,
+              ...publicProfileSelect,
+              // Contact details and ids: admins only
+              email: isAdmin,
+              phone: isAdmin,
+              memberId: isAdmin,
+              universityId: isAdmin,
             },
           },
           _count: {

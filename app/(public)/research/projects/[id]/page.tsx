@@ -29,7 +29,6 @@ interface ProjectMember {
   role: string;
   user: {
     id: string;
-    email: string;
     profile: {
       fullName: string;
       avatar: string | null;
@@ -393,8 +392,7 @@ export default function ProjectDetailPage() {
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-gray-900 truncate">
-                              {member.user.profile?.fullName ||
-                                member.user.email}
+                              {member.user.profile?.fullName || "Lab member"}
                             </p>
                             <p className="text-sm text-gray-600">
                               {member.role === "LEAD"
@@ -435,7 +433,7 @@ export default function ProjectDetailPage() {
                             </div>
                           )}
                           <p className="text-sm text-gray-900 truncate">
-                            {member.user.profile?.fullName || member.user.email}
+                            {member.user.profile?.fullName || "Lab member"}
                           </p>
                         </div>
                       ))}

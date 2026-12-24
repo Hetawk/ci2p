@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { OrcidService } from "@/lib/orcid";
+import { publicProfileSelect } from "@/lib/public-user";
 
 /**
  * GET /api/users/[id]
@@ -15,34 +16,36 @@ export async function GET(
     const { id } = await params;
 
     // Fetch user with all details
-    let user = await prisma.user.findUnique({
-      where: { id },
-      include: {
-        profile: true,
-        publications: {
-          where: { isPublished: true },
-          select: {
-            id: true,
-            title: true,
-            publicationType: true,
-            journal: true,
-            conference: true,
-            year: true,
-            citations: true,
-            doi: true,
-            pdfUrl: true,
-            createdAt: true,
+    const findUser = () =>
+      prisma.user.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          role: true,
+          active: true,
+          profile: { select: publicProfileSelect },
+          publications: {
+            where: { isPublished: true },
+            select: {
+              id: true,
+              title: true,
+              publicationType: true,
+              journal: true,
+              conference: true,
+              year: true,
+              citations: true,
+              doi: true,
+              pdfUrl: true,
+              createdAt: true,
+            },
+            orderBy: { year: "desc" },
+            take: 10, // Limit to 10 most recent
           },
-          orderBy: { year: "desc" },
-          take: 10, // Limit to 10 most recent
+          _count: { select: { publications: true } },
         },
-        _count: {
-          select: {
-            publications: true,
-          },
-        },
-      },
-    });
+      });
+
+    let user = await findUser();
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -71,7 +74,7 @@ export async function GET(
         !lastSyncedAt || Date.now() - lastSyncedAt.getTime() > sixHours;
 
       console.log(
-        `[ORCID] User ${user.email} has ORCID ${orcidId}, enabled: ${user.profile.orcidEnabled}`
+        `[ORCID] User ${user.id} has ORCID ${orcidId}, enabled: ${user.profile.orcidEnabled}`
       );
 
       try {
@@ -79,35 +82,7 @@ export async function GET(
           console.log(`[ORCID] Syncing publications for ${orcidId}`);
           await OrcidService.syncWorksToPublications(user.id, orcidId, prisma);
 
-          user =
-            (await prisma.user.findUnique({
-              where: { id },
-              include: {
-                profile: true,
-                publications: {
-                  where: { isPublished: true },
-                  select: {
-                    id: true,
-                    title: true,
-                    publicationType: true,
-                    journal: true,
-                    conference: true,
-                    year: true,
-                    citations: true,
-                    doi: true,
-                    pdfUrl: true,
-                    createdAt: true,
-                  },
-                  orderBy: { year: "desc" },
-                  take: 10,
-                },
-                _count: {
-                  select: {
-                    publications: true,
-                  },
-                },
-              },
-            })) || user;
+          user = (await findUser()) || user;
         }
 
         console.log(`[ORCID] Fetching complete profile for ${orcidId}`);
@@ -121,7 +96,7 @@ export async function GET(
       }
     } else {
       console.log(
-        `[ORCID] User ${user.email} ORCID not enabled or no ORCID ID set`
+        `[ORCID] User ${user.id} ORCID not enabled or no ORCID ID set`
       );
     }
 
@@ -149,15 +124,11 @@ export async function GET(
       take: 10, // Limit to 10 most recent
     });
 
-    // Remove password before sending
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { password, verificationToken, verificationHash, ...safeUser } = user;
-
     // Format response
     const profile = user.profile!;
 
     const response = {
-      ...safeUser,
+      ...user,
       stats: {
         publications: user._count.publications,
         projects: profile.projectCount,
