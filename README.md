@@ -43,7 +43,7 @@ A modern, full-stack research lab website built with Next.js 15, TypeScript, and
 ### Technical Features
 
 - **Authentication**: JWT-based auth with role-based access control (SUPER_ADMIN, RESEARCHER, STUDENT, GUEST)
-- **Database**: PostgreSQL with Prisma ORM
+- **Database**: MySQL with Prisma ORM
 - **API Routes**: RESTful APIs with proper error handling and validation
 - **Responsive Design**: Mobile-first, fully responsive UI with Tailwind CSS
 - **Type Safety**: Full TypeScript coverage with strict mode
@@ -53,7 +53,7 @@ A modern, full-stack research lab website built with Next.js 15, TypeScript, and
 
 - **Framework**: [Next.js 15](https://nextjs.org) (App Router)
 - **Language**: TypeScript 5
-- **Database**: PostgreSQL with [Prisma ORM](https://prisma.io)
+- **Database**: MySQL with [Prisma ORM](https://prisma.io)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com) + shadcn/ui components
 - **Authentication**: JWT with bcrypt password hashing
 - **Forms**: React Hook Form + Zod validation
@@ -98,7 +98,7 @@ ci2p/
 ### Prerequisites
 
 - Node.js 18.x or higher
-- PostgreSQL 14.x or higher
+- MySQL 8 or MariaDB
 - npm/yarn/pnpm
 
 ### Installation

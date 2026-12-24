@@ -20,9 +20,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate file type
-    if (!file.type.startsWith("image/")) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       return NextResponse.json(
-        { error: "Only image files are allowed" },
+        { error: "Only JPEG, PNG or WebP images are allowed" },
         { status: 400 }
       );
     }
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
 
     // Generate unique filename
     const timestamp = Date.now();
-    const extension = file.name.split(".").pop();
+    const extension = file.type.split("/")[1];
     const filename = `${auth.userId}-${timestamp}.${extension}`;
     const filepath = join(uploadsDir, filename);
 

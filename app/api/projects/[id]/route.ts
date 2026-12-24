@@ -35,7 +35,11 @@ export async function GET(
       },
     });
 
-    if (!project) {
+    // Drafts are for signed-in members only
+    const session = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+    const signedIn = session ? await verifyToken(session) : null;
+
+    if (!project || (!project.isPublished && !signedIn)) {
       return NextResponse.json(
         { success: false, error: "Project not found" },
         { status: 404 }

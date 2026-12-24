@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
+import { tooMany } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, validatePassword } from "@/lib/password";
 
 export async function POST(request: Request) {
+  if (tooMany(request, "reset-password", 10)) {
+    return NextResponse.json(
+      { success: false, error: "Too many attempts. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await request.json();
     const { token, password } = body;

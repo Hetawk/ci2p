@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Loader2, Send, CheckCircle2 } from "lucide-react";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 interface ContactFormProps {
   className?: string;
@@ -15,6 +16,7 @@ interface ContactFormProps {
 export function ContactForm({ className }: ContactFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -25,18 +27,23 @@ export function ContactForm({ className }: ContactFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError("");
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    setIsLoading(false);
-    setIsSuccess(true);
-
-    // Reset form after 3 seconds
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error);
       setFormData({ name: "", email: "", subject: "", message: "" });
-      setIsSuccess(false);
-    }, 3000);
+      setIsSuccess(true);
+    } catch (err) {
+      setError((err as Error).message || "Your message could not be sent.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleChange = (
@@ -63,8 +70,7 @@ export function ContactForm({ className }: ContactFormProps) {
             Message Sent Successfully!
           </h3>
           <p className="text-green-700">
-            Thank you for contacting us. We&apos;ll get back to you within 24-48
-            hours.
+            Thank you for contacting us.
           </p>
         </div>
       </Card>
@@ -141,6 +147,16 @@ export function ContactForm({ className }: ContactFormProps) {
             className="border-gray-300 focus:border-primary-500 focus:ring-primary-500 resize-none"
           />
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error} You can also email{" "}
+            <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        )}
 
         {/* Submit Button */}
         <Button

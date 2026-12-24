@@ -15,6 +15,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ci2p.vercel.app"),
   title: "CI2P Research Lab - University of Jinan",
   description:
     "Key Laboratory of Intelligent Computing Technology. Research excellence in Machine Learning, Artificial Intelligence, and Image Processing.",
@@ -37,6 +38,7 @@ export const metadata: Metadata = {
     description:
       "Key Laboratory of Intelligent Computing Technology. Research excellence in Machine Learning, AI, and Image Processing.",
     type: "website",
+    images: ["/team/research_meeeting.jpg"],
     locale: "en_US",
     siteName: "CI2P Research Lab",
   },

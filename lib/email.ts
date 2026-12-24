@@ -5,6 +5,7 @@ interface EmailOptions {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }
 
 // SMTP2GO Configuration
@@ -18,11 +19,18 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export async function sendEmail({ to, subject, html, text }: EmailOptions) {
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  text,
+  replyTo,
+}: EmailOptions) {
   try {
     const info = await transporter.sendMail({
       from: `"${process.env.SMTP_FROM_NAME}" <${process.env.SMTP_FROM_EMAIL}>`,
       to,
+      replyTo,
       subject,
       text: text || stripHtml(html),
       html,
@@ -44,7 +52,7 @@ function stripHtml(html: string): string {
 // Email Templates
 export const emailTemplates = {
   verifyEmail: (name: string, verificationUrl: string) => ({
-    subject: "Verify Your Email - Her Promise Fulfilled",
+    subject: "Verify Your Email - CI2P Research Lab",
     html: `
       <!DOCTYPE html>
       <html>
@@ -52,20 +60,20 @@ export const emailTemplates = {
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
             .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .header { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
             .content { background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-radius: 0 0 10px 10px; }
-            .button { display: inline-block; background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
+            .button { display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
             .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
           </style>
         </head>
         <body>
           <div class="container">
             <div class="header">
-              <h1>Welcome to Her Promise Fulfilled! 💝</h1>
+              <h1>Welcome to CI2P Research Lab!</h1>
             </div>
             <div class="content">
               <h2>Hi ${name}!</h2>
-              <p>Thank you for creating an account with Her Promise Fulfilled. We're excited to have you join our community!</p>
+              <p>Thank you for creating an account with CI2P Research Lab. We're excited to have you join our community!</p>
               <p>Please verify your email address by clicking the button below:</p>
               <center>
                 <a href="${verificationUrl}" class="button">Verify Email Address</a>
@@ -78,7 +86,7 @@ export const emailTemplates = {
               <p>If you didn't create an account, please ignore this email.</p>
             </div>
             <div class="footer">
-              <p>© 2025 Her Promise Fulfilled. All rights reserved.</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab. All rights reserved.</p>
               <p>Empowering communities through education and support.</p>
             </div>
           </div>
@@ -88,7 +96,7 @@ export const emailTemplates = {
   }),
 
   resetPassword: (name: string, resetUrl: string) => ({
-    subject: "Reset Your Password - Her Promise Fulfilled",
+    subject: "Reset Your Password - CI2P Research Lab",
     html: `
       <!DOCTYPE html>
       <html>
@@ -96,9 +104,9 @@ export const emailTemplates = {
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
             .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .header { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
             .content { background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-radius: 0 0 10px 10px; }
-            .button { display: inline-block; background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
+            .button { display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 20px 0; }
             .warning { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 5px; }
             .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
           </style>
@@ -110,7 +118,7 @@ export const emailTemplates = {
             </div>
             <div class="content">
               <h2>Hi ${name},</h2>
-              <p>We received a request to reset your password for your Her Promise Fulfilled account.</p>
+              <p>We received a request to reset your password for your CI2P Research Lab account.</p>
               <p>Click the button below to reset your password:</p>
               <center>
                 <a href="${resetUrl}" class="button">Reset Password</a>
@@ -126,8 +134,8 @@ export const emailTemplates = {
               <p>For security reasons, we recommend using a strong, unique password.</p>
             </div>
             <div class="footer">
-              <p>© 2025 Her Promise Fulfilled. All rights reserved.</p>
-              <p>If you need help, contact us at support@herpromisefulfilled.org</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab. All rights reserved.</p>
+              <p>If you need help, reply to this email or use the contact page.</p>
             </div>
           </div>
         </body>
@@ -136,7 +144,7 @@ export const emailTemplates = {
   }),
 
   welcomeEmail: (name: string) => ({
-    subject: "Welcome to Her Promise Fulfilled! 🎉",
+    subject: "Welcome to CI2P Research Lab! 🎉",
     html: `
       <!DOCTYPE html>
       <html>
@@ -144,7 +152,7 @@ export const emailTemplates = {
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
             .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .header { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
             .content { background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-radius: 0 0 10px 10px; }
             .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
           </style>
@@ -152,11 +160,11 @@ export const emailTemplates = {
         <body>
           <div class="container">
             <div class="header">
-              <h1>Welcome to the Family! 💝</h1>
+              <h1>Welcome to the Family!</h1>
             </div>
             <div class="content">
               <h2>Hi ${name}!</h2>
-              <p>Your email has been verified successfully. Welcome to Her Promise Fulfilled!</p>
+              <p>Your email has been verified successfully. Welcome to CI2P Research Lab!</p>
               <p>We're thrilled to have you as part of our community dedicated to empowering and transforming lives.</p>
               <h3>What's Next?</h3>
               <ul>
@@ -168,7 +176,7 @@ export const emailTemplates = {
               <p>If you have any questions, feel free to reach out to us!</p>
             </div>
             <div class="footer">
-              <p>© 2025 Her Promise Fulfilled. All rights reserved.</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab. All rights reserved.</p>
               <p>Empowering communities through education and support.</p>
             </div>
           </div>
@@ -216,7 +224,7 @@ export const emailTemplates = {
               <p>📧 Email: sjniu@hotmail.com<br>📞 Phone: 0531-82767569</p>
             </div>
             <div class="footer">
-              <p>© 2025 CI2P Research Lab - University of Jinan</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab - University of Jinan</p>
               <p>Key Laboratory of Intelligent Computing Technology</p>
             </div>
           </div>
@@ -263,7 +271,7 @@ export const emailTemplates = {
               </center>
             </div>
             <div class="footer">
-              <p>© 2025 CI2P Research Lab - University of Jinan</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab - University of Jinan</p>
             </div>
           </div>
         </body>
@@ -325,7 +333,7 @@ export const emailTemplates = {
               <p>If you have any questions, please contact us at sjniu@hotmail.com</p>
             </div>
             <div class="footer">
-              <p>© 2025 CI2P Research Lab - University of Jinan</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab - University of Jinan</p>
               <p>Key Laboratory of Intelligent Computing Technology</p>
             </div>
           </div>
@@ -373,7 +381,7 @@ export const emailTemplates = {
               <p>📧 Email: sjniu@hotmail.com<br>📞 Phone: 0531-82767569</p>
             </div>
             <div class="footer">
-              <p>© 2025 CI2P Research Lab - University of Jinan</p>
+              <p>© ${new Date().getFullYear()} CI2P Research Lab - University of Jinan</p>
               <p>Key Laboratory of Intelligent Computing Technology</p>
             </div>
           </div>

@@ -1,8 +1,12 @@
 import { SignJWT, jwtVerify } from "jose";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.NEXTAUTH_SECRET || "default-secret-change-in-production"
-);
+// No built-in fallback: this code is public, so a default secret would let
+// anyone sign their own admin session.
+function jwtSecret(): Uint8Array {
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error("NEXTAUTH_SECRET is not set");
+  return new TextEncoder().encode(secret);
+}
 
 export interface AuthJWTPayload {
   userId?: string;
@@ -22,7 +26,7 @@ export async function signToken(payload: AuthJWTPayload): Promise<string> {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d") // 7 days
-    .sign(JWT_SECRET);
+    .sign(jwtSecret());
 
   return token;
 }
@@ -31,7 +35,7 @@ export async function verifyToken(
   token: string
 ): Promise<AuthJWTPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, jwtSecret());
     return {
       userId: payload.userId as string | undefined,
       email: payload.email as string | undefined,

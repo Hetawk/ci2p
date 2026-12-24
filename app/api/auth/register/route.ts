@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
+import { tooMany } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { validateEmail } from "@/lib/password";
 import { sendEmail, emailTemplates } from "@/lib/email";
 
 export async function POST(request: Request) {
+  if (tooMany(request, "register", 5)) {
+    return NextResponse.json(
+      { success: false, error: "Too many attempts. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await request.json();
     const {

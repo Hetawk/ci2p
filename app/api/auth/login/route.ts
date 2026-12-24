@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
+import { tooMany } from "@/lib/rate-limit";
 import { setAuthCookie } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { comparePassword } from "@/lib/password";
 
 export async function POST(request: Request) {
+  if (tooMany(request, "login", 10)) {
+    return NextResponse.json(
+      { success: false, error: "Too many attempts. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = await request.json();
     const { identifier, password } = body; // identifier can be email, username, or student ID

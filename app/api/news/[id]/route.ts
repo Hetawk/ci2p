@@ -16,7 +16,11 @@ export async function GET(
       },
     });
 
-    if (!news) {
+    // Drafts are for signed-in members only
+    const session = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+    const signedIn = session ? await verifyToken(session) : null;
+
+    if (!news || (!news.isPublished && !signedIn)) {
       return NextResponse.json(
         { success: false, error: "News article not found" },
         { status: 404 }
@@ -82,7 +86,7 @@ export async function PUT(
     // Check permissions (owner or admin)
     const isOwner = existingNews.authorId === payload.userId;
     const isAdmin =
-      payload.role === "SUPER_ADMIN" || payload.role === "RESEARCHER";
+      payload.role === "SUPER_ADMIN" || payload.role === "ADMIN";
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json(
@@ -256,7 +260,7 @@ export async function PATCH(
     // Check permissions
     const isOwner = existingNews.authorId === payload.userId;
     const isAdmin =
-      payload.role === "SUPER_ADMIN" || payload.role === "RESEARCHER";
+      payload.role === "SUPER_ADMIN" || payload.role === "ADMIN";
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json(

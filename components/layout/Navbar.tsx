@@ -92,7 +92,7 @@ export function Navbar() {
 
               <div>
                 <h1
-                  className={`text-xl font-bold transition-colors ${
+                  className={`whitespace-nowrap text-xl font-bold transition-colors ${
                     isScrolled
                       ? "text-primary-900"
                       : "text-white drop-shadow-lg"
@@ -101,7 +101,7 @@ export function Navbar() {
                   CI2P Lab
                 </h1>
                 <p
-                  className={`text-xs transition-colors ${
+                  className={`whitespace-nowrap text-xs transition-colors ${
                     isScrolled
                       ? "text-primary-600"
                       : "text-blue-200 drop-shadow"
@@ -110,7 +110,7 @@ export function Navbar() {
                   University of Jinan
                 </p>
                 <p
-                  className={`text-[10px] transition-colors ${
+                  className={`hidden 2xl:block text-[10px] transition-colors ${
                     isScrolled
                       ? "text-gray-500"
                       : "text-blue-100/80 drop-shadow"

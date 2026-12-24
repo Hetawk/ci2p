@@ -86,7 +86,7 @@ export function HeroSection({ teamMembers = [], stats }: HeroSectionProps) {
   }, []);
 
   return (
-    <section className="relative h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-primary-900 to-slate-900">
+    <section className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-slate-900 via-primary-900 to-slate-900">
       {/* Video Background */}
       <div className="absolute inset-0 z-0">
         <video
@@ -143,7 +143,7 @@ export function HeroSection({ teamMembers = [], stats }: HeroSectionProps) {
       /> */}
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 h-full flex items-center">
+      <div className="relative z-10 container mx-auto px-4 min-h-screen pt-24 pb-16 flex items-center">
         <div className="w-full space-y-12">
           {/* Scrolling Ticker - Lab Information & Research Areas */}
           <div className="relative overflow-hidden animate-fade-in group max-w-6xl mx-auto">
