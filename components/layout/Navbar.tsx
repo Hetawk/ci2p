@@ -122,7 +122,7 @@ export function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
+            <div className="hidden xl:flex items-center gap-1">
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -143,14 +143,14 @@ export function Navbar() {
             </div>
 
             {/* User Menu or Auth Buttons */}
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-3">
               <UserMenu />
             </div>
 
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`lg:hidden p-2 rounded-lg transition-colors ${
+              className={`xl:hidden p-2 rounded-lg transition-colors ${
                 isScrolled
                   ? "text-gray-700 hover:bg-gray-100"
                   : "text-white hover:bg-white/20"
@@ -184,7 +184,7 @@ export function Navbar() {
           x: isMobileMenuOpen ? 0 : "100%",
         }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed top-20 right-0 bottom-0 w-full max-w-sm bg-white shadow-2xl z-50 lg:hidden"
+        className="fixed top-20 right-0 bottom-0 w-full max-w-sm bg-white shadow-2xl z-50 xl:hidden"
       >
         <div className="p-6 space-y-6 h-full overflow-y-auto">
           {/* Mobile Nav Links */}
@@ -231,7 +231,7 @@ export function Navbar() {
           animate={{ opacity: 0.5 }}
           exit={{ opacity: 0 }}
           onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 bg-black z-40 lg:hidden"
+          className="fixed inset-0 bg-black z-40 xl:hidden"
         />
       )}
     </>
