@@ -5,6 +5,8 @@
 
 A modern, full-stack research lab website built with Next.js 15, TypeScript, and Prisma. Features comprehensive content management, authentication, and resource booking systems.
 
+![CI2P lab website home page screenshot](docs/screenshot.jpg)
+
 ## 🎬 Demo
 
 ![Hero Section](public/hero.gif)
