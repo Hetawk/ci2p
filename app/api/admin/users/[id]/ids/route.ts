@@ -3,6 +3,7 @@ import { AUTH_COOKIE_NAME } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { verifyAuth } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
+import { protectSuperAdmin } from "@/lib/admin-guard";
 
 export async function PATCH(
   request: Request,
@@ -48,6 +49,9 @@ export async function PATCH(
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    const refused = protectSuperAdmin(payload.role, user.role);
+    if (refused) return refused;
 
     // Check for duplicate member ID if updating
     if (memberId && memberId !== user.profile?.memberId) {

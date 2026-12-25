@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME } from "@/lib/auth";
 import { verifyAuth } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
+import { protectSuperAdmin } from "@/lib/admin-guard";
 import { OrcidService } from "@/lib/orcid";
 import { hashPassword, generateSecurePassword } from "@/lib/password";
 import { autoSyncUserIfNeeded } from "@/lib/orcid-auto-sync";
@@ -156,6 +157,9 @@ export async function PUT(
     if (!existing) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    const refused = protectSuperAdmin(auth.payload.role, existing.role);
+    if (refused) return refused;
 
     const isSuperAdmin = auth.payload?.role === "SUPER_ADMIN";
 
@@ -426,6 +430,9 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    const refused = protectSuperAdmin(auth.payload.role, existing.role);
+    if (refused) return refused;
 
     // Soft-delete by deactivating account and hiding from public listings
     await prisma.user.update({
